@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="spotify" data-font="plex">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>رحلتي من الشك إلى الإيمان — د. مصطفى محمود</title>
+  <meta name="description" content="مشغّل كتب صوتية تفاعلي متزامن مع النص بأسلوب سبوتيفاي — رحلتي من الشك إلى الإيمان للدكتور مصطفى محمود" />
+  <meta name="theme-color" content="#050505" />
+
+  <!-- Preconnect & Curated Arabic Calligraphic + UI Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Scheherazade+New:wght@400;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Atmospheric Ambient Backdrop Layer -->
+  <div class="ambient-stage" aria-hidden="true">
+    <div class="ambient-cover-blur"></div>
+    <div class="ambient-orb ambient-orb--primary" id="ambientOrbPrimary"></div>
+    <div class="ambient-orb ambient-orb--secondary"></div>
+    <div class="ambient-grain"></div>
+  </div>
+
+  <!-- Main App Shell -->
+  <div class="app-shell" id="appShell">
+
+    <!-- Top Navigation & Reading Controls Header -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <span class="eq-bar"></span>
+          <span class="eq-bar"></span>
+          <span class="eq-bar"></span>
+          <span class="eq-bar"></span>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">الراوي</span>
+          <span class="brand-sub">تجربة قراءة صوتية متزامنة</span>
+        </div>
+      </div>
+
+      <!-- Mobile Tab Switcher (Visible on <= 900px) -->
+      <div class="mobile-tabs" role="tablist" aria-label="عرض المحتوى">
+        <button class="mobile-tab is-active" role="tab" aria-selected="true" data-mobile-view="lyrics">
+          الكلمات
+        </button>
+        <button class="mobile-tab" role="tab" aria-selected="false" data-mobile-view="book">
+          الكتاب
+        </button>
+      </div>
+
+      <!-- Reading Customization Toolbar -->
+      <div class="toolbar">
+        <!-- Font Selector -->
+        <div class="control-group font-switcher" role="group" aria-label="اختيار الخط العربي">
+          <button class="chip-btn" data-font-choice="amiri" title="خط أميري الأدبي">أميري</button>
+          <button class="chip-btn" data-font-choice="scheherazade" title="خط شهرزاد التراثي">شهرزاد</button>
+          <button class="chip-btn is-active" data-font-choice="plex" title="خط حديث واضح">حديث</button>
+        </div>
+
+        <!-- Font Size Controls -->
+        <div class="control-group size-switcher" role="group" aria-label="حجم الخط">
+          <button class="icon-pill-btn" id="fontDecreaseBtn" title="تصغير الخط" aria-label="تصغير الخط">أ-</button>
+          <button class="icon-pill-btn" id="fontIncreaseBtn" title="تكبير الخط" aria-label="تكبير الخط">أ+</button>
+        </div>
+
+        <!-- Theme Switcher -->
+        <div class="control-group theme-switcher" role="group" aria-label="المظهر">
+          <button class="theme-dot" data-theme-choice="gold" title="ليلي ذهبي" aria-label="المظهر الليلي الذهبي"></button>
+          <button class="theme-dot is-active" data-theme-choice="spotify" title="سبوتيفاي كلاسيك" aria-label="مظهر سبوتيفاي الكلاسيكي"></button>
+          <button class="theme-dot" data-theme-choice="paper" title="ورقي دافئ" aria-label="المظهر الورقي الدافئ"></button>
+        </div>
+
+        <!-- Cinema / Focus Mode -->
+        <button class="icon-btn focus-toggle" id="focusModeBtn" title="وضع التركيز (F)" aria-label="وضع التركيز">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <polyline points="9 21 3 21 3 15"></polyline>
+            <line x1="21" y1="3" x2="14" y2="10"></line>
+            <line x1="3" y1="21" x2="10" y2="14"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Primary Content Split Workspace -->
+    <main class="workspace" id="workspace" data-mobile-view="lyrics">
+
+      <!-- Right Sidebar: Book Artwork & Metadata Showcase -->
+      <aside class="panel book-panel" id="bookPanel" aria-label="معلومات الكتاب">
+        <div class="book-panel-scroll">
+          <div class="book-hero">
+            <div class="cover-stage">
+              <div class="cover-halo" id="coverHalo" aria-hidden="true"></div>
+              <div class="cover-frame" id="coverFrame">
+                <img
+                  src="assets/cover.jpg"
+                  alt="غلاف كتاب رحلتي من الشك إلى الإيمان — د. مصطفى محمود"
+                  class="cover-image"
+                  id="coverImage"
+                />
+                <div class="cover-sheen" aria-hidden="true"></div>
+                <div class="cover-badge">
+                  <span class="pulse-dot"></span>
+                  <span>كتاب صوتي</span>
+                </div>
+                <button class="cover-play-overlay" id="coverPlayBtn" aria-label="تشغيل أو إيقاف الكتاب الصوتي">
+                  <svg class="icon-play" viewBox="0 0 24 24" width="26" height="26" fill="currentColor">
+                    <path d="M8 5.14v14l11-7-11-7z"/>
+                  </svg>
+                  <svg class="icon-pause" viewBox="0 0 24 24" width="26" height="26" fill="currentColor">
+                    <path d="M6 5h4v14H6zm8 0h4v14h-4z"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="book-meta">
+              <span class="book-kicker" id="bookCategory">فلسفة وتأملات • 1970</span>
+              <h1 class="book-title" id="bookTitle">رِحْلَتِي مِنَ الشَّكِّ إِلَى الْإِيمَانِ</h1>
+              <p class="book-author" id="bookAuthor">د. مُصْطَفَى مَحْمُودْ</p>
+              <div class="book-tags">
+                <span class="meta-pill" id="bookChapter">الْجُزْءُ الْأَوَّلُ</span>
+                <span class="meta-pill meta-pill--soft">
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                    <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                    <line x1="12" y1="19" x2="12" y2="23"/>
+                    <line x1="8" y1="23" x2="16" y2="23"/>
+                  </svg>
+                  بصوت أحمد أمين
+                </span>
+              </div>
+            </div>
+
+            <!-- Action Strip -->
+            <div class="book-actions">
+              <button class="action-pill" id="likeBtn" aria-pressed="false" title="إضافة للمفضلة">
+                <svg class="heart-svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                </svg>
+                <span>مفضل</span>
+              </button>
+
+              <button class="action-pill" id="quoteCardBtn" title="مشاركة بطاقة اقتباس من السطر الحالي">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
+                  <polyline points="16 6 12 2 8 6"/>
+                  <line x1="12" y1="2" x2="12" y2="15"/>
+                </svg>
+                <span>بطاقة اقتباس</span>
+              </button>
+
+              <button class="action-pill" id="copyAllBtn" title="نسخ النص الكامل">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                </svg>
+                <span>نسخ</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Editorial About Card -->
+          <div class="info-card">
+            <div class="info-card-header">
+              <h2>عن هذا المقطع</h2>
+              <span class="info-stat" id="lineProgressStat">١ / ٢١</span>
+            </div>
+            <p class="info-card-body" id="bookAbout"></p>
+            <div class="mini-progress-track" aria-hidden="true">
+              <div class="mini-progress-fill" id="chapterProgressFill"></div>
+            </div>
+          </div>
+
+          <!-- Listening Mode & Sync Settings Card -->
+          <div class="info-card compact-settings">
+            <div class="setting-row mobile-only-setting">
+              <div class="setting-label">
+                <span class="setting-title">الخط العربي</span>
+                <span class="setting-desc">اختر شكل الخط المفضل للقراءة</span>
+              </div>
+              <div class="control-group" role="group" aria-label="الخط العربي">
+                <button class="chip-btn" data-font-choice="amiri">أميري</button>
+                <button class="chip-btn" data-font-choice="scheherazade">شهرزاد</button>
+                <button class="chip-btn is-active" data-font-choice="plex">حديث</button>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-label">
+                <span class="setting-title">تظليل كلمة بكلمة</span>
+                <span class="setting-desc">إضاءة متدرجة لكل كلمة أثناء النطق</span>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="karaokeToggle" checked />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-label">
+                <span class="setting-title">إظهار التشكيل</span>
+                <span class="setting-desc">عرض الحركات الإعرابية الكاملة</span>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="tashkeelToggle" checked />
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Keyboard Shortcuts Hint (Desktop) -->
+          <div class="shortcuts-card">
+            <span class="shortcut-item"><kbd>Space</kbd> تشغيل / إيقاف</span>
+            <span class="shortcut-item"><kbd>↑</kbd><kbd>↓</kbd> تنقّل بين السطور</span>
+            <span class="shortcut-item"><kbd>←</kbd><kbd>→</kbd> ±5 ثوانٍ</span>
+            <span class="shortcut-item"><kbd>F</kbd> وضع التركيز</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Left Main Stage: Spotify-Style Synced Lyrics Canvas -->
+      <section class="panel lyrics-panel" id="lyricsPanel" aria-label="النص المتزامن مع الصوت">
+        <!-- Mobile Compact Now-Playing Strip inside Lyrics View -->
+        <div class="mobile-hero-strip">
+          <img src="assets/cover.jpg" alt="" class="mobile-mini-cover" />
+          <div class="mobile-mini-info">
+            <div class="mobile-mini-title">رِحْلَتِي مِنَ الشَّكِّ إِلَى الْإِيمَانِ</div>
+            <div class="mobile-mini-sub">د. مصطفى محمود • الجزء الأول</div>
+          </div>
+          <button class="icon-btn" id="mobileQuoteBtn" title="بطاقة اقتباس" aria-label="مشاركة اقتباس">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
+              <polyline points="16 6 12 2 8 6"/>
+              <line x1="12" y1="2" x2="12" y2="15"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Subtle Stage Header -->
+        <div class="lyrics-stage-header">
+          <div class="stage-status">
+            <span class="live-indicator" id="liveIndicator"></span>
+            <span id="stageStatusText">جاهز للاستماع — اضغط على أي سطر للبدء منه</span>
+          </div>
+          <div class="stage-counter" id="stageCounter">٠:٠٠ / ١:٣٤</div>
+        </div>
+
+        <!-- Scrollable Synced Lyrics Viewport -->
+        <div class="lyrics-viewport" id="lyricsViewport">
+          <div class="lyrics-track" id="lyricsTrack" role="list">
+            <!-- Dynamically populated with millisecond-synced Arabic lines & words -->
+          </div>
+        </div>
+
+        <!-- Floating "Return to Active Line" Pill when user scrolls manually -->
+        <button class="resync-pill" id="resyncBtn" aria-label="العودة إلى الكلمة الحالية">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>
+          </svg>
+          <span>العودة للكلمة الحالية</span>
+        </button>
+
+        <!-- Exit Focus Mode Button (Only visible in focus mode) -->
+        <button class="exit-focus-pill" id="exitFocusBtn" aria-label="إنهاء وضع التركيز">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="4 14 10 14 10 20"></polyline>
+            <polyline points="20 10 14 10 14 4"></polyline>
+            <line x1="14" y1="10" x2="21" y2="3"></line>
+            <line x1="3" y1="21" x2="10" y2="14"></line>
+          </svg>
+          <span>إنهاء التركيز</span>
+        </button>
+      </section>
+
+    </main>
+
+    <!-- Bottom Fixed Spotify-Inspired Player Dock -->
+    <footer class="player-dock" aria-label="مشغّل الصوت">
+
+      <!-- Right Zone: Now Playing Mini Card -->
+      <div class="dock-track">
+        <div class="dock-thumb-wrap">
+          <img src="assets/cover.jpg" alt="غلاف الكتاب" class="dock-thumb" />
+          <div class="dock-eq" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </div>
+        </div>
+        <div class="dock-meta">
+          <div class="dock-title">رحلتي من الشك إلى الإيمان</div>
+          <div class="dock-subtitle">د. مصطفى محمود • الجزء الأول</div>
+        </div>
+        <button class="icon-btn dock-heart" id="dockLikeBtn" aria-label="إضافة للمفضلة" aria-pressed="false">
+          <svg class="heart-svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Center Zone: Transport Controls + Real Waveform Scrubber -->
+      <div class="dock-center">
+        <div class="transport-row" dir="ltr">
+          <button class="ctrl-btn ctrl-btn--sm" id="repeatBtn" title="تكرار المقطع" aria-label="تكرار المقطع" aria-pressed="false">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="17 1 21 5 17 9"></polyline>
+              <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+              <polyline points="7 23 3 19 7 15"></polyline>
+              <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+            </svg>
+          </button>
+
+          <button class="ctrl-btn" id="prevLineBtn" title="السطر السابق (↑)" aria-label="السطر السابق">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor">
+              <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/>
+            </svg>
+          </button>
+
+          <button class="ctrl-btn ctrl-btn--skip" id="skipBackBtn" title="رجوع 5 ثوانٍ" aria-label="رجوع 5 ثوانٍ">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+              <path d="M3 3v5h5"/>
+            </svg>
+            <span class="skip-num">5</span>
+          </button>
+
+          <button class="play-btn" id="playPauseBtn" title="تشغيل / إيقاف (Space)" aria-label="تشغيل">
+            <svg class="icon-play" viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+              <path d="M8 5.14v14l11-7-11-7z"/>
+            </svg>
+            <svg class="icon-pause" viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+              <path d="M6 5h4v14H6zm8 0h4v14h-4z"/>
+            </svg>
+          </button>
+
+          <button class="ctrl-btn ctrl-btn--skip" id="skipFwdBtn" title="تقديم 5 ثوانٍ" aria-label="تقديم 5 ثوانٍ">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 1 1-3-6.7L21 8"/>
+              <path d="M21 3v5h-5"/>
+            </svg>
+            <span class="skip-num">5</span>
+          </button>
+
+          <button class="ctrl-btn" id="nextLineBtn" title="السطر التالي (↓)" aria-label="السطر التالي">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor">
+              <path d="M16 6h2v12h-2zm-10 0l8.5 6L6 18z"/>
+            </svg>
+          </button>
+
+          <button class="speed-pill" id="speedBtn" title="سرعة القراءة" aria-label="تغيير سرعة القراءة">1x</button>
+        </div>
+
+        <!-- Audio Timeline (Always LTR for intuitive media scrubbing) -->
+        <div class="timeline-row" dir="ltr">
+          <span class="time-label" id="currentTimeLabel">0:00</span>
+
+          <div
+            class="scrubber"
+            id="scrubber"
+            role="slider"
+            tabindex="0"
+            aria-label="شريط التقدم الصوتي"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+          >
+            <!-- Real MP3 Waveform Bars -->
+            <div class="waveform-bars" id="waveformBars" aria-hidden="true"></div>
+            <div class="scrubber-rail">
+              <div class="scrubber-fill" id="scrubberFill"></div>
+            </div>
+            <div class="scrubber-thumb" id="scrubberThumb"></div>
+
+            <!-- Hover Lyric & Time Tooltip -->
+            <div class="scrubber-tooltip" id="scrubberTooltip" dir="rtl">
+              <span class="tooltip-time" id="tooltipTime" dir="ltr">0:00</span>
+              <span class="tooltip-text" id="tooltipText"></span>
+            </div>
+          </div>
+
+          <span class="time-label" id="durationLabel">1:34</span>
+        </div>
+      </div>
+
+      <!-- Left Zone: Volume & Extra Utilities -->
+      <div class="dock-extras">
+        <button class="icon-btn" id="dockQuoteBtn" title="مشاركة بطاقة اقتباس" aria-label="بطاقة اقتباس">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V20c0 1 0 1 1 1z"/>
+            <path d="M15 21c3 0 7-1 7-8V5c0-1.25-.757-2.017-2-2h-4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2h.75c0 2.25.25 4-2.75 4v3c0 1 0 1 1 1z"/>
+          </svg>
+        </button>
+
+        <div class="volume-control" dir="ltr">
+          <button class="icon-btn" id="muteBtn" title="كتم الصوت (M)" aria-label="كتم الصوت">
+            <svg class="vol-high" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            </svg>
+            <svg class="vol-muted" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <line x1="23" y1="9" x2="17" y2="15"></line>
+              <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+          </button>
+          <input
+            type="range"
+            class="volume-slider"
+            id="volumeSlider"
+            min="0"
+            max="1"
+            step="0.01"
+            value="0.9"
+            aria-label="مستوى الصوت"
+          />
+        </div>
+      </div>
+
+    </footer>
+  </div>
+
+  <!-- Spotify-Style Shareable Quote Card Modal -->
+  <div class="modal-backdrop" id="quoteModal" hidden role="dialog" aria-modal="true" aria-labelledby="quoteModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="quoteModalTitle">بطاقة اقتباس من الكتاب</h3>
+        <button class="icon-btn" id="closeQuoteModal" aria-label="إغلاق">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="quote-preview-card" id="quotePreviewCard">
+        <div class="quote-card-glow" aria-hidden="true"></div>
+        <div class="quote-card-top">
+          <img src="assets/cover.jpg" alt="" class="quote-card-cover" />
+          <div class="quote-card-book">
+            <div class="quote-card-title">رِحْلَتِي مِنَ الشَّكِّ إِلَى الْإِيمَانِ</div>
+            <div class="quote-card-author">د. مُصْطَفَى مَحْمُودْ</div>
+          </div>
+        </div>
+        <blockquote class="quote-card-text" id="quoteCardText"></blockquote>
+        <div class="quote-card-footer">
+          <span>الْجُزْءُ الْأَوَّلُ</span>
+          <span class="quote-card-mark">الراوي</span>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="primary-btn" id="copyQuoteBtn">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+          </svg>
+          <span>نسخ الاقتباس</span>
+        </button>
+        <button class="secondary-btn" id="downloadQuoteBtn">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span>حفظ كصورة</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Hidden Audio Element -->
+  <audio id="audioPlayer" preload="metadata"></audio>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
